@@ -1,3 +1,12 @@
+## Novidades da v0.18.0 — RodrigoTech
+
+**Sensores da CPU sem complicação**
+- O instalador oficial do driver PawnIO (2.2.0) agora vem dentro do `RodrigoTech.exe`: o botão **CORRIGIR** instala sem winget e sem internet.
+- Depois de instalar, os sensores da CPU são recarregados sem precisar reabrir o app. Se o driver pedir, o app avisa para reiniciar o PC.
+
+**Menu mais enxuto**
+- A página **Instalar apps** foi removida. A instalação da Arduino IDE continua na aba MAKER.
+
 ## Novidades da v0.17.1 — RodrigoTech
 
 **Modo Portátil por Padrão e Gerenciador de Serviço em Segundo Plano**
