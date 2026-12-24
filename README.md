@@ -39,6 +39,8 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 
 ### 🛠️ Otimização e Ferramentas Maker
 - **Otimização de RAM:** Enxuga a memória em espera (ISLC) e processos em segundo plano com um clique.
+- **Limpeza:** Remove temporários e caches do Windows, dos navegadores e do Windows Update, com log de cada etapa.
+- **Google Drive:** Reinicia o Drive para computador com o cache local limpo.
 - **Gerenciador de Inicialização:** Ativa/desativa ou remove programas que abrem junto com o Windows.
 - **Portas COM e Drivers Seriais (Arduino / ESP32):** Limpa registros fantasmas de portas COM presas e inclui instaladores para drivers CH340, CP2102, FTDI, Prolific e Arduino.
 

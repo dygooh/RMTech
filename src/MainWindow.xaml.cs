@@ -99,6 +99,7 @@ public partial class MainWindow : Window
         UpdateDashboard();
         UpdateServiceStatusUI();
         InitUpdater();
+        InitMaintenance();
 
         // A janela aparece já; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
         Loaded += async (_, _) => await LoadHardwareAsync();
@@ -220,9 +221,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (TestRunning || BenchRunning || _ocRunning)
+        if (TestRunning || BenchRunning || _ocRunning || _maintenance)
         {
-            MessageBox.Show("Há um teste em andamento. Espere terminar (ou pare o teste) e clique em CORRIGIR de novo.",
+            MessageBox.Show("Há um teste ou uma limpeza em andamento. Espere terminar (ou pare o teste) e clique em CORRIGIR de novo.",
                             "RMTech", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -301,6 +302,7 @@ public partial class MainWindow : Window
             case "PageLauncher": InitLauncher(); break;
             case "PageDriver": InitDriver(); break;
             case "PageStartup": ScanStartup(); break;
+            case "PageDrive": InitGoogleDrive(); break;
             case "PageUninstaller": InitUninstaller(); break;
             case "PageMakerPorts": ScanUsb(); break;
             case "PageMakerDrv": InitMakerDrivers(); break;
@@ -311,7 +313,7 @@ public partial class MainWindow : Window
 
     private void ShowPage(string name)
     {
-        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageOc, PageLauncher, PageDriver, PageStartup, PageUninstaller, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageFirewall, PageStress })
+        foreach (var p in new FrameworkElement[] { PageDash, PageSystem, PageSensors, PageGpu, PageGames, PageBottleneck, PageOverlay, PageBench, PageOptimize, PageOc, PageLauncher, PageDriver, PageStartup, PageClean, PageDrive, PageUninstaller, PageMakerPorts, PageMakerDrv, PageDisks, PageEnergy, PageNet, PageFirewall, PageStress })
             p.Visibility = p.Name == name ? Visibility.Visible : Visibility.Collapsed;
     }
 

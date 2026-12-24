@@ -13,7 +13,7 @@ public sealed class TrayIcon : IDisposable
     {
         var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"))?.Stream
             ?? throw new InvalidOperationException("Ícone do RMTech não encontrado.");
-        _icon = new Icon(stream);
+        _icon = new Icon(stream, Forms.SystemInformation.SmallIconSize); // o .ico tem desenho próprio para tamanhos pequenos
         stream.Dispose();
 
         _notify = new Forms.NotifyIcon

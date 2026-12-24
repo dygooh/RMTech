@@ -59,9 +59,9 @@ public partial class MainWindow
     private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
     {
         if (_update == null || _updating) return;
-        if (TestRunning || AnyBenchRunning || _ocRunning || _installingPawnIO)
+        if (TestRunning || AnyBenchRunning || _ocRunning || _installingPawnIO || _maintenance)
         {
-            MessageBox.Show("Há um teste em andamento. Espere terminar (ou pare o teste) e clique em ATUALIZAR de novo.",
+            MessageBox.Show("Há um teste ou uma limpeza em andamento. Espere terminar (ou pare o teste) e clique em ATUALIZAR de novo.",
                             "RMTech", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }

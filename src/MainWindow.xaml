@@ -306,6 +306,18 @@
                                     <TextBlock Text="Inicialização" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
+                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" Tag="PageClean" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE75C;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Limpeza" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
+                            <RadioButton x:Name="NavDrive" Style="{StaticResource NavItem}" Tag="PageDrive" Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE753;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Google Drive" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton>
                             <RadioButton x:Name="NavUninstaller" Style="{StaticResource NavItem}" Tag="PageUninstaller" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
@@ -2257,6 +2269,84 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== LIMPEZA (temporários e caches) ===== -->
+                <ScrollViewer x:Name="PageClean" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="36,30,36,30">
+                        <Grid Margin="0,0,0,20">
+                            <StackPanel Margin="0,0,190,0">
+                                <TextBlock Text="LIMPEZA" Style="{StaticResource H1}"/>
+                                <TextBlock Text="Temporários e caches de todos os usuários deste PC" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="BtnClean" Style="{StaticResource PrimaryButton}" Content="LIMPAR AGORA" Padding="20,9"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnClean_Click"/>
+                        </Grid>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel x:Name="CleanOptions">
+                                <TextBlock Text="OPÇÕES" Style="{StaticResource Label}"/>
+                                <CheckBox x:Name="CleanBrowsers" IsChecked="True" Content="Cache do Chrome, Edge e Firefox (fecha os navegadores; mantém senhas, favoritos e logins)" Margin="0,4,0,10"/>
+                                <CheckBox x:Name="CleanBin" IsChecked="True" Content="Esvaziar a Lixeira (definitivo)" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="CleanWinOld" Content="Remover Windows.old (definitivo; impede voltar à versão anterior do Windows)" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="CleanDumps" Content="Apagar registros de tela azul (úteis para investigar travamentos)"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="SEMPRE INCLUÍDO" Style="{StaticResource Label}"/>
+                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"
+                                           Text="Temporários do Windows e dos usuários, cache do Windows Update e da Otimização de Entrega, relatórios de erro, miniaturas e cache DNS. Arquivos em uso são mantidos."/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="CleanOutputCard" Style="{StaticResource CardBorder}" Visibility="Collapsed">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="ANDAMENTO" Style="{StaticResource Label}"/>
+                                    <Button x:Name="BtnCleanLog" Style="{StaticResource OutlineButton}" Content="ABRIR LOG" Padding="10,4" FontSize="11"
+                                            HorizontalAlignment="Right" Visibility="Collapsed" Click="BtnCleanLog_Click"/>
+                                </Grid>
+                                <TextBox x:Name="CleanOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="380" VerticalScrollBarVisibility="Auto"
+                                         FontFamily="{StaticResource Mono}" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ===== GOOGLE DRIVE (reinício com cache limpo) ===== -->
+                <ScrollViewer x:Name="PageDrive" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="36,30,36,30">
+                        <Grid Margin="0,0,0,20">
+                            <StackPanel Margin="0,0,220,0">
+                                <TextBlock Text="GOOGLE DRIVE" Style="{StaticResource H1}"/>
+                                <TextBlock Text="Para quando o Drive trava, não sincroniza ou não abre" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <Button x:Name="BtnDriveReset" Style="{StaticResource PrimaryButton}" Content="REINICIAR O DRIVE" Padding="20,9" IsEnabled="False"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Click="BtnDriveReset_Click"/>
+                        </Grid>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="SITUAÇÃO" Style="{StaticResource Label}"/>
+                                <TextBlock x:Name="DriveStatus" Text="Verificando…" FontSize="14" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="DrivePath" Foreground="{DynamicResource Faint}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="O QUE ACONTECE" Style="{StaticResource Label}"/>
+                                <TextBlock Foreground="{DynamicResource Muted}" FontSize="12.5" TextWrapping="Wrap"
+                                           Text="O Drive é encerrado, o cache local é apagado e o Drive abre de novo pedindo login. O que já está na nuvem não é afetado."/>
+                                <TextBlock FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"
+                                           Text="Atenção: arquivos que ainda não terminaram de enviar serão perdidos. Confira a sincronização antes."/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="DriveOutputCard" Style="{StaticResource CardBorder}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Text="ANDAMENTO" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="DriveOutput" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="260" VerticalScrollBarVisibility="Auto"
+                                         FontFamily="{StaticResource Mono}" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 

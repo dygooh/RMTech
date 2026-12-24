@@ -1,3 +1,9 @@
+## Novidades da v0.20.0 — RMTech
+
+- Nova página **Limpeza** (FERRAMENTAS): temporários, caches dos navegadores e do Windows Update, relatórios de erro, Lixeira e, se marcado, Windows.old e registros de tela azul. Mostra o andamento e salva um log em `C:\ProgramData\LimpezaTI`.
+- Nova página **Google Drive** (FERRAMENTAS): encerra o Drive, apaga o cache local e abre de novo para novo login.
+- Ícone novo: RM dentro de um chip, no exe, na janela, na bandeja e nos relatórios.
+
 ## Novidades da v0.19.2 — RMTech
 
 - Corrigida a demora de cerca de 5 segundos ao fechar: o app terminava com um erro interno a cada saída. Agora encerra normalmente.
