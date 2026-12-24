@@ -1,3 +1,7 @@
+## Novidades da v0.19.2 — RMTech
+
+- Corrigida a demora de cerca de 5 segundos ao fechar: o app terminava com um erro interno a cada saída. Agora encerra normalmente.
+
 ## Novidades da v0.19.1 — RMTech
 
 - Novo botão **Verificar atualização** no rodapé do menu lateral, ao lado da versão: procura uma versão nova na hora, sem esperar a checagem automática.

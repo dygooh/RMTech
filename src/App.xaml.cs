@@ -22,6 +22,12 @@ public partial class App : Application
         _tray = new TrayIcon();
         _window = new MainWindow();
         _window.Closing += WindowOnClosing;
+        _window.Closed += (_, _) =>
+        {
+            _listenCts?.Cancel();
+            _tray?.Dispose();
+            Shutdown();
+        };
         _window.StateChanged += (_, _) =>
         {
             if (_window.WindowState == WindowState.Minimized && (ServiceSetup.IsInstalled() || Program.StartHidden))
@@ -74,10 +80,7 @@ public partial class App : Application
     public void ExitApp()
     {
         _exiting = true;
-        _listenCts?.Cancel();
-        _tray?.Dispose();
-        _window?.Close();
-        Shutdown();
+        _window?.Close(); // o evento Closed encerra o app
     }
 
     private void WindowOnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -89,10 +92,7 @@ public partial class App : Application
             _window?.Hide();
             _tray?.ShowBalloon("Continua ativo ao lado do relógio.");
         }
-        else
-        {
-            ExitApp();
-        }
+        // Modo portátil: deixa a janela fechar. Chamar Close() aqui dentro derrubava o app com erro a cada saída.
     }
 
     private void StartShowListener()
