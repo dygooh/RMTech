@@ -7,7 +7,6 @@ publish/
 *.dll
 *.pdb
 !src/Drivers/**
-!src/Native/**
 
 # Visual Studio & IDE
 .vs/

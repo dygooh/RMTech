@@ -6,6 +6,7 @@
 
 **Menu mais enxuto**
 - A página **Instalar apps** foi removida. A instalação da Arduino IDE continua na aba MAKER.
+- A página **Integração** (iluminação Corsair iCUE, OpenRGB e Razer Chroma) foi removida.
 
 ## Novidades da v0.17.1 — RodrigoTech
 
