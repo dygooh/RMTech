@@ -40,7 +40,6 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 ### 🛠️ Otimização e Ferramentas Maker
 - **Otimização de RAM:** Enxuga a memória em espera (ISLC) e processos em segundo plano com um clique.
 - **Gerenciador de Inicialização:** Ativa/desativa ou remove programas que abrem junto com o Windows.
-- **Instalador Winget:** Instala navegadores e ferramentas pós-formatação de forma silenciosa.
 - **Portas COM e Drivers Seriais (Arduino / ESP32):** Limpa registros fantasmas de portas COM presas e inclui instaladores para drivers CH340, CP2102, FTDI, Prolific e Arduino.
 
 ---
