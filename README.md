@@ -21,12 +21,6 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 - **Saúde dos Discos (S.M.A.R.T.):** Diagnóstico preditivo de SSDs e HDs (temperatura, horas de uso, setores realocados, desgaste e alerta de falhas).
 - **Energia:** Bateria, fonte de energia e consumo.
 - **Teste de Rede:** Ajuda a descobrir se o lag vem do PC, do Wi-Fi ou do provedor, em cerca de 30 segundos.
-- **Overlay para Jogos (Ctrl+Shift+O):** Indicador de FPS, frametime, 1% low, uso e temperaturas de CPU/GPU em jogos sem borda ou janela (via ETW / DXGI).
-- **Detector de Gargalo:** Análise em tempo real do equilíbrio térmico e de desempenho entre CPU e GPU.
-
-### 🎮 Jogos
-- **Launcher:** Reúne os jogos encontrados no PC e abre cada um com prioridade, plano de energia, placa de vídeo dedicada e opções gráficas próprias.
-- **FPS Esperado:** Estima o FPS dos jogos no seu PC por resolução, qualidade gráfica e upscaling (requer chave da API HowManyFPS).
 
 ### ⚡ Benchmarks e Stress Test
 - **Ray Tracing Benchmark (D3D12 / DXR 1.1):** Benchmark gráfico com compute shaders e hardware ray tracing em tempo real.
@@ -51,6 +45,7 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 - **Google Drive:** Reinicia o Drive para computador com o cache local limpo, para novo login. **Atenção:** arquivos ainda não enviados para a nuvem são perdidos.
 - **Gerenciador de Inicialização:** Ativa/desativa ou remove programas que abrem junto com o Windows.
 - **Drivers do PC:** Verifica e instala drivers de vídeo NVIDIA e AMD, procura drivers certificados no Windows Update e faz backup dos drivers instalados.
+- **Overlay para Jogos (Ctrl+Shift+O):** Indicador de FPS, frametime, 1% low, uso e temperaturas de CPU/GPU em jogos sem borda ou janela (via ETW / DXGI).
 - **Portas COM e Drivers Seriais (Arduino / ESP32):** Limpa registros fantasmas de portas COM presas e inclui instaladores para drivers CH340, CP2102, FTDI, Prolific e Arduino.
 
 ---
@@ -66,8 +61,6 @@ Para ver temperatura e consumo da CPU, clique em **CORRIGIR** no menu lateral (u
 ### 🔄 Atualizações
 
 O app procura versões novas nas [Releases](../../releases) ao abrir e a cada 6 horas. Quando há uma, aparece o botão **ATUALIZAR** no menu lateral: um clique baixa o arquivo, confere o SHA-256, troca o executável e reabre o app. Para procurar na hora, use **Verificar atualização**, ao lado da versão.
-
-O que mudou em cada versão está em [src/NOVIDADES.md](src/NOVIDADES.md).
 
 ---
 

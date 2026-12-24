@@ -90,7 +90,7 @@ public partial class MainWindow
     private List<OverlayLine> BuildOverlayLines(FrameStats? f)
     {
         var show = OvShow;
-        var s = BottleneckAnalyzer.Sample(_monitor, _gpus.FirstOrDefault(), f);
+        var s = LoadSample.Read(_monitor, _gpus.FirstOrDefault());
         var lines = new List<OverlayLine>();
         string T(float? v) => v is float x ? $"{x:0} °C" : "—";
         string P(double? v) => v is double x ? $"{x:0}%" : "—";
