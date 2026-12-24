@@ -10,9 +10,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <RootNamespace>ResetExplode</RootNamespace>
-    <AssemblyName>RodrigoTech</AssemblyName>
-    <Product>RodrigoTech</Product>
-    <Version>0.18.0</Version>
+    <AssemblyName>RMTech</AssemblyName>
+    <Product>RMTech</Product>
+    <Version>0.19.0</Version>
     <StartupObject>ResetExplode.Program</StartupObject>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- Sempre otimizado: o BENCH e os stress tests precisam do JIT otimizado também em Debug -->

@@ -31,9 +31,26 @@ public partial class App : Application
         StartShowListener();
 
         if (Program.StartHidden)
-            _tray.ShowBalloon("RodrigoTech está ativo na bandeja, ao lado do relógio.");
+            _tray.ShowBalloon("RMTech está ativo na bandeja, ao lado do relógio.");
         else
             _window.Show();
+
+        _ = FinishSetupAsync();
+    }
+
+    /// <summary>Pendências de abertura no serviço, em sequência: conclui a atualização e troca o serviço de nome antigo.</summary>
+    private async Task FinishSetupAsync()
+    {
+        try
+        {
+            if (Program.Updated)
+            {
+                await Task.Run(Updater.FinishUpdate);
+                _window?.UpdateServiceStatusUI();
+            }
+            if (await Task.Run(ServiceSetup.MigrateLegacy)) _window?.UpdateServiceStatusUI();
+        }
+        catch { } // o serviço antigo continua ativo; tenta de novo na próxima abertura
     }
 
     public void ShowMainWindow()
@@ -93,7 +110,7 @@ public partial class App : Application
         })
         {
             IsBackground = true,
-            Name = "RodrigoTech-Show"
+            Name = "RMTech-Show"
         };
         thread.Start();
     }

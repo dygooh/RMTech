@@ -154,7 +154,7 @@ public partial class MainWindow
         if (r != MessageBoxResult.Yes) return;
 
         UninstallerStatus.Text = "Criando Ponto de Restauração do Windows… aguarde.";
-        var (ok, msg) = await RevoCleanSystem.CreateRestorePointAsync("Ponto de Restauração - RodrigoTech RevoClean");
+        var (ok, msg) = await RevoCleanSystem.CreateRestorePointAsync("Ponto de Restauração - RMTech RevoClean");
         UninstallerStatus.Text = msg;
         MessageBox.Show(msg, "Ponto de Restauração", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }

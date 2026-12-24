@@ -1,4 +1,4 @@
-# ⚡ RodrigoTech
+# ⚡ RMTech
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-blue?style=for-the-badge&logo=windows" alt="Platform" />
@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
-O **RodrigoTech** é uma suíte completa de diagnóstico de hardware, telemetria em tempo real, benchmarks de alta fidelidade (CPU e GPU Ray Tracing), otimização de sistema operacional, firewall por aplicativo (WFP) e desinstalador avançado com varredura profunda de sobras residuais (**RevoClean** integrado).
+O **RMTech** é uma suíte completa de diagnóstico de hardware, telemetria em tempo real, benchmarks de alta fidelidade (CPU e GPU Ray Tracing), otimização de sistema operacional, firewall por aplicativo (WFP) e desinstalador avançado com varredura profunda de sobras residuais (**RevoClean** integrado).
 
 Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET 8), veloz, responsivo e sem instalador.
 
@@ -46,7 +46,7 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 
 ## 🚀 Como Executar
 
-1. Baixe o executável pronto na aba [Releases](../../releases): **`RodrigoTech.exe`**.
+1. Baixe o executável pronto na aba [Releases](../../releases): **`RMTech.exe`**.
 2. Execute como Administrador (necessário para ler sensores de hardware, gerenciar o firewall WFP e pastas protegidas).
 3. Pronto! Não é necessário instalar o .NET ou outras dependências no computador de destino.
 
@@ -59,7 +59,7 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 - [.NET SDK 8.0](https://dotnet.microsoft.com/download/dotnet/8.0)
 
 ### Compilação e Publicação
-Para gerar o executável único standalone em `dist/RodrigoTech.exe`:
+Para gerar o executável único standalone em `dist/RMTech.exe`:
 
 ```batch
 src\publicar.bat
@@ -68,7 +68,7 @@ src\publicar.bat
 Ou via CLI:
 
 ```bash
-dotnet publish src/RodrigoTech.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o dist
+dotnet publish src/RMTech.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o dist
 ```
 
 ---

@@ -140,7 +140,7 @@ public sealed class SensorMonitor : IDisposable
     public static string Explain(CpuSensorProblem p) => p switch
     {
         CpuSensorProblem.NotElevated =>
-            "O RodrigoTech não está rodando como administrador, e o Windows só libera os sensores internos da CPU " +
+            "O RMTech não está rodando como administrador, e o Windows só libera os sensores internos da CPU " +
             "nesse modo. Feche e abra de novo aceitando o pedido de administrador.",
         CpuSensorProblem.PawnIOMissing =>
             "Falta o driver PawnIO, que lê a temperatura e o consumo da CPU. Ele é gratuito, assinado e usado também " +

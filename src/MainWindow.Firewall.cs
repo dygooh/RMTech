@@ -56,7 +56,7 @@ public partial class MainWindow
             catch (Exception ex)
             {
                 blocked = [];
-                MessageBox.Show($"Não foi possível abrir o motor WFP.\n{ex.Message}", "RodrigoTech",
+                MessageBox.Show($"Não foi possível abrir o motor WFP.\n{ex.Message}", "RMTech",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
 
@@ -194,7 +194,7 @@ public partial class MainWindow
         var entry = AppDiscoveryService.FromPath(dialog.FileName, "Manual");
         if (entry is null)
         {
-            MessageBox.Show("Não foi possível adicionar este executável.", "RodrigoTech",
+            MessageBox.Show("Não foi possível adicionar este executável.", "RMTech",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
@@ -219,7 +219,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "RodrigoTech", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(ex.Message, "RMTech", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -259,7 +259,7 @@ public partial class MainWindow
                 BtnFwServiceToggle.Content = "INSTALAR SERVIÇO";
                 BtnStartupServiceToggle.Content = "INSTALAR SERVIÇO";
 
-                string desc = "Por padrão, o RodrigoTech roda de forma portátil sem instalar nada no sistema. Instale o serviço se desejar que a proteção de rede inicie com o Windows mesmo com o app fechado.";
+                string desc = "Por padrão, o RMTech roda de forma portátil sem instalar nada no sistema. Instale o serviço se desejar que a proteção de rede inicie com o Windows mesmo com o app fechado.";
                 FwServiceDesc.Text = desc;
                 StartupServiceDesc.Text = desc;
             }
@@ -309,7 +309,7 @@ public partial class MainWindow
         if (!isInstalled)
         {
             var result = MessageBox.Show(
-                "Deseja instalar o RodrigoTech como serviço em segundo plano do Windows?\n\n" +
+                "Deseja instalar o RMTech como serviço em segundo plano do Windows?\n\n" +
                 "• Ele iniciará automaticamente com o Windows para manter as regras de rede ativas.\n" +
                 "• Uma cópia será mantida em Arquivos de Programas.\n" +
                 "• O ícone na bandeja ficará disponível ao lado do relógio.",
@@ -326,7 +326,7 @@ public partial class MainWindow
                 UpdateServiceStatusUI();
                 MessageBox.Show(
                     "Serviço em segundo plano instalado e iniciado com sucesso!",
-                    "RodrigoTech",
+                    "RMTech",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -334,7 +334,7 @@ public partial class MainWindow
             {
                 MessageBox.Show(
                     $"Falha ao instalar o serviço:\n{ex.Message}",
-                    "RodrigoTech",
+                    "RMTech",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }
@@ -347,7 +347,7 @@ public partial class MainWindow
         else
         {
             var result = MessageBox.Show(
-                "Deseja desinstalar o serviço em segundo plano do RodrigoTech?\n\n" +
+                "Deseja desinstalar o serviço em segundo plano do RMTech?\n\n" +
                 "• O serviço do Windows e a inicialização automática serão excluídos.\n" +
                 "• O aplicativo voltará a operar exclusivamente no modo portátil.",
                 "Desinstalar Serviço em Segundo Plano",
@@ -362,8 +362,8 @@ public partial class MainWindow
                 await Task.Run(ServiceSetup.Uninstall);
                 UpdateServiceStatusUI();
                 MessageBox.Show(
-                    "Serviço em segundo plano desinstalado com sucesso!\nO RodrigoTech agora opera no modo portátil.",
-                    "RodrigoTech",
+                    "Serviço em segundo plano desinstalado com sucesso!\nO RMTech agora opera no modo portátil.",
+                    "RMTech",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
             }
@@ -371,7 +371,7 @@ public partial class MainWindow
             {
                 MessageBox.Show(
                     $"Falha ao desinstalar o serviço:\n{ex.Message}",
-                    "RodrigoTech",
+                    "RMTech",
                     MessageBoxButton.OK,
                     MessageBoxImage.Error);
             }

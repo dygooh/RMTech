@@ -12,7 +12,7 @@ public sealed class TrayIcon : IDisposable
     public TrayIcon()
     {
         var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"))?.Stream
-            ?? throw new InvalidOperationException("Ícone do RodrigoTech não encontrado.");
+            ?? throw new InvalidOperationException("Ícone do RMTech não encontrado.");
         _icon = new Icon(stream);
         stream.Dispose();
 
@@ -20,7 +20,7 @@ public sealed class TrayIcon : IDisposable
         {
             Icon = _icon,
             Visible = true,
-            Text = "RodrigoTech — proteção de rede ativa",
+            Text = "RMTech — proteção de rede ativa",
             ContextMenuStrip = BuildMenu()
         };
         _notify.MouseClick += (_, e) =>
@@ -32,7 +32,7 @@ public sealed class TrayIcon : IDisposable
 
     public void ShowBalloon(string text)
     {
-        _notify.BalloonTipTitle = "RodrigoTech";
+        _notify.BalloonTipTitle = "RMTech";
         _notify.BalloonTipText = text;
         _notify.ShowBalloonTip(2500);
     }
@@ -49,7 +49,7 @@ public sealed class TrayIcon : IDisposable
     private static Forms.ContextMenuStrip BuildMenu()
     {
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Abrir RodrigoTech", null, (_, _) => App.CurrentApp.ShowMainWindow());
+        menu.Items.Add("Abrir RMTech", null, (_, _) => App.CurrentApp.ShowMainWindow());
         menu.Items.Add("Regras de rede", null, (_, _) => App.CurrentApp.ShowFirewall());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Sair", null, (_, _) => App.CurrentApp.ExitApp());

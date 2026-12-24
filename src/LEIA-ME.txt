@@ -1,4 +1,4 @@
-RodrigoTech
+RMTech
 ===========
 
 Diagnóstico de hardware, otimização, benchmarks e firewall por aplicativo.
@@ -10,11 +10,11 @@ REQUISITOS
 - Aceite o pedido de administrador ao abrir.
 
 COMO USAR
-- Abra o RodrigoTech.exe.
+- Abra o RMTech.exe.
 - Firewall: menu Sistema → Firewall.
 - Overlay: Ctrl + Shift + O liga e desliga.
 - Fechar ou minimizar deixa o app na bandeja, ao lado do relógio.
 
 OBSERVAÇÕES
-- Configurações ficam em %AppData%\RodrigoTech.
+- Configurações ficam em %AppData%\RMTech.
 - Use os stress tests com o limite de temperatura ligado e boa ventilação.

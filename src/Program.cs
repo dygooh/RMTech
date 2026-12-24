@@ -5,9 +5,11 @@ namespace ResetExplode;
 
 public static class Program
 {
-    public const string MutexName = @"Local\RodrigoTech.SingleInstance";
-    public const string ShowEventName = @"Local\RodrigoTech.ShowWindow";
+    public const string MutexName = @"Local\RMTech.SingleInstance";
+    public const string ShowEventName = @"Local\RMTech.ShowWindow";
     public static bool StartHidden { get; private set; }
+    /// <summary>Primeira abertura depois de uma atualização automática.</summary>
+    public static bool Updated { get; private set; }
 
     [STAThread]
     public static void Main(string[] args)
@@ -19,6 +21,9 @@ public static class Program
         }
 
         StartHidden = args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase));
+
+        Updated = args.Contains(Updater.UpdatedArg);
+        Updater.WaitForPrevious(args);
 
         using var mutex = new Mutex(true, MutexName, out var created);
         if (!created)

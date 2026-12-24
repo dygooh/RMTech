@@ -98,6 +98,7 @@ public partial class MainWindow : Window
         TitlePage.Text = "Visão geral";
         UpdateDashboard();
         UpdateServiceStatusUI();
+        InitUpdater();
 
         // A janela aparece já; as coletas pesadas (WMI, sensores, GPU) rodam em paralelo fora da thread da janela.
         Loaded += async (_, _) => await LoadHardwareAsync();
@@ -215,19 +216,19 @@ public partial class MainWindow : Window
         string why = SensorMonitor.Explain(p);
         if (p != SensorMonitor.CpuSensorProblem.PawnIOMissing)
         {
-            MessageBox.Show(why, "RodrigoTech", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(why, "RMTech", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (TestRunning || BenchRunning || _ocRunning)
         {
             MessageBox.Show("Há um teste em andamento. Espere terminar (ou pare o teste) e clique em CORRIGIR de novo.",
-                            "RodrigoTech", MessageBoxButton.OK, MessageBoxImage.Information);
+                            "RMTech", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        var r = MessageBox.Show(why + "\n\nInstalar agora? O instalador oficial já vem dentro do RodrigoTech e não precisa de internet.",
-                                "RodrigoTech", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        var r = MessageBox.Show(why + "\n\nInstalar agora? O instalador oficial já vem dentro do RMTech e não precisa de internet.",
+                                "RMTech", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
 
         // Janela travada até os sensores voltarem: um teste iniciado agora usaria temperatura desatualizada no corte automático.
@@ -258,9 +259,9 @@ public partial class MainWindow : Window
         string message = !result.Ok ? $"Não foi possível instalar o PawnIO: {result.Error}"
             : working ? "PawnIO instalado. A temperatura e o consumo da CPU já estão disponíveis."
             : result.NeedsReboot ? "PawnIO instalado. Reinicie o PC para os sensores da CPU aparecerem."
-            : "PawnIO instalado, mas a CPU ainda não respondeu. Feche e abra o RodrigoTech; se continuar, reinicie o PC." +
+            : "PawnIO instalado, mas a CPU ainda não respondeu. Feche e abra o RMTech; se continuar, reinicie o PC." +
               (reloadError != null ? $"\n\nDetalhe: {reloadError}" : "");
-        MessageBox.Show(message, "RodrigoTech", MessageBoxButton.OK,
+        MessageBox.Show(message, "RMTech", MessageBoxButton.OK,
                         working || (result.Ok && result.NeedsReboot) ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
@@ -972,7 +973,7 @@ public partial class MainWindow : Window
     private bool RequireAdmin()
     {
         if (SensorMonitor.IsElevated) return true;
-        MessageBox.Show("Esta ação precisa do RodrigoTech aberto como administrador.", "RodrigoTech",
+        MessageBox.Show("Esta ação precisa do RMTech aberto como administrador.", "RMTech",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
         return false;
     }
@@ -1041,11 +1042,11 @@ public partial class MainWindow : Window
     {
         if (_settings.TweakBackup.Count == 0)
         {
-            MessageBox.Show("Nenhum ajuste foi alterado pelo RodrigoTech ainda.", "OTIMIZA",
+            MessageBox.Show("Nenhum ajuste foi alterado pelo RMTech ainda.", "OTIMIZA",
                             MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do RodrigoTech alterá-los?",
+        var r = MessageBox.Show("Voltar todos os ajustes do Windows para como estavam antes do RMTech alterá-los?",
                                 "OTIMIZA", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
         bool restart = _tweaks.Any(t => t.NeedsRestart && _settings.TweakBackup.ContainsKey(t.Id));
@@ -1473,14 +1474,14 @@ public partial class MainWindow : Window
                   "Use o botão CORRIGIR no menu lateral para instalar.";
             var r = MessageBox.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
                                     "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
-                                    "RodrigoTech", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                                    "RMTech", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
         if (gpu && MainGpuTemp() == null)
         {
             var r = MessageBox.Show("Nenhum sensor de temperatura da GPU foi encontrado, então o corte automático " +
                                     "por temperatura da GPU NÃO funcionará. Continuar mesmo assim?",
-                                    "RodrigoTech", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                                    "RMTech", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (r != MessageBoxResult.Yes) return;
         }
 

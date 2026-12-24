@@ -377,7 +377,7 @@ public static class RevoCleanScanner
     public static void ExportToTxt(IEnumerable<InstalledProgram> apps, string filePath)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"RODRIGOTECH REVOCLEAN — LISTA DE PROGRAMAS INSTALADOS ({DateTime.Now:dd/MM/yyyy HH:mm})");
+        sb.AppendLine($"RMTECH REVOCLEAN — LISTA DE PROGRAMAS INSTALADOS ({DateTime.Now:dd/MM/yyyy HH:mm})");
         sb.AppendLine(new string('=', 90));
         sb.AppendLine();
         foreach (var a in apps)

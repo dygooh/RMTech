@@ -43,13 +43,17 @@ public sealed class CustomGame
     public string Args { get; set; } = "";
 }
 
-/// <summary>Configurações em %AppData%\RodrigoTech. A chave da API é cifrada com DPAPI (só este usuário do Windows a lê).</summary>
+/// <summary>Configurações em %AppData%\RMTech. A chave da API é cifrada com DPAPI (só este usuário do Windows a lê).</summary>
 public sealed class AppSettings
 {
     public static string Folder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RodrigoTech");
-    private static string LegacyFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ResetExplode");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RMTech");
+    /// <summary>Pastas dos nomes anteriores do app, da mais recente para a mais antiga.</summary>
+    private static string[] LegacyFolders { get; } =
+    [
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "RodrigoTech"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ResetExplode")
+    ];
     private static string FilePath => Path.Combine(Folder, "settings.json");
 
     public string? HowManyFpsKeyProtected { get; set; }
@@ -101,24 +105,55 @@ public sealed class AppSettings
 
     public static AppSettings Load()
     {
-        MigrateLegacyFolder();
+        MigrateLegacyFolder(LegacyFolders, Folder);
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+            {
+                var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+                settings.RebaseBackups(LegacyFolders, Folder);
+                return settings;
+            }
         }
         catch { }
         return new AppSettings();
     }
 
-    private static void MigrateLegacyFolder()
+    /// <summary>
+    /// Copia as configurações do nome anterior do app na primeira abertura. A pasta antiga fica intacta. A cópia passa por
+    /// uma pasta temporária: se for interrompida, a próxima abertura recomeça em vez de usar dados pela metade.
+    /// </summary>
+    internal static void MigrateLegacyFolder(string[] legacyFolders, string folder)
     {
         try
         {
-            if (Directory.Exists(Folder) || !Directory.Exists(LegacyFolder)) return;
-            Directory.Move(LegacyFolder, Folder);
+            if (Directory.Exists(folder)) return;
+            string? legacy = legacyFolders.FirstOrDefault(Directory.Exists);
+            if (legacy == null) return;
+
+            string temp = folder + ".migrando";
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+            Directory.CreateDirectory(temp);
+            foreach (var dir in Directory.EnumerateDirectories(legacy, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(Path.Combine(temp, Path.GetRelativePath(legacy, dir)));
+            foreach (var file in Directory.EnumerateFiles(legacy, "*", SearchOption.AllDirectories))
+                File.Copy(file, Path.Combine(temp, Path.GetRelativePath(legacy, file)));
+            Directory.Move(temp, folder);
         }
         catch { }
+    }
+
+    /// <summary>Os atalhos em "Restaurar removidos" guardam o caminho completo: aponta para a cópia na pasta nova.</summary>
+    internal void RebaseBackups(string[] legacyFolders, string folder)
+    {
+        foreach (var b in StartupRemoved)
+            foreach (var legacy in legacyFolders)
+            {
+                if (b.Backup == null || !b.Backup.StartsWith(legacy + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+                string moved = Path.Combine(folder, Path.GetRelativePath(legacy, b.Backup));
+                if (File.Exists(moved)) b.Backup = moved;
+                break;
+            }
     }
 
     public void Save()

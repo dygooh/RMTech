@@ -186,7 +186,7 @@ public sealed class WfpService : IDisposable
     {
         unsafe
         {
-            fixed (char* name = "RodrigoTech")
+            fixed (char* name = "RMTech")
             fixed (char* desc = "Bloqueio de internet por aplicativo")
             {
                 var provider = new FWPM_PROVIDER0
@@ -210,7 +210,7 @@ public sealed class WfpService : IDisposable
         unsafe
         {
             var provider = ProviderKey;
-            fixed (char* name = "RodrigoTech")
+            fixed (char* name = "RMTech")
             fixed (char* desc = "Camada de bloqueio por aplicativo")
             {
                 var sublayer = new FWPM_SUBLAYER0
@@ -242,7 +242,7 @@ public sealed class WfpService : IDisposable
         conditions[0].conditionValue.type = FWP_DATA_TYPE.FWP_BYTE_BLOB_TYPE;
         conditions[0].conditionValue.Anonymous.byteBlob = appId;
 
-        fixed (char* name = "RodrigoTech block")
+        fixed (char* name = "RMTech block")
         fixed (char* desc = exePath)
         {
             var filter = new NativeFilter

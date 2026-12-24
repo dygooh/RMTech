@@ -4,9 +4,9 @@ namespace ResetExplode;
 
 public sealed class FirewallWindowsService : ServiceBase
 {
-    public const string Name = "RodrigoTech";
-    public const string Display = "RodrigoTech";
-    public const string Description = "RodrigoTech: bloqueio de internet por aplicativo (WFP).";
+    public const string Name = "RMTech";
+    public const string Display = "RMTech";
+    public const string Description = "RMTech: bloqueio de internet por aplicativo (WFP).";
 
     private CancellationTokenSource? _cts;
     private Thread? _worker;
@@ -26,7 +26,7 @@ public sealed class FirewallWindowsService : ServiceBase
         _worker = new Thread(() => Run(_cts.Token))
         {
             IsBackground = true,
-            Name = "RodrigoTech-WFP"
+            Name = "RMTech-WFP"
         };
         _worker.Start();
     }

@@ -1,3 +1,14 @@
+## Novidades da v0.19.0 — RMTech
+
+**Novo nome: RodrigoTech agora é RMTech**
+- O executável passa a se chamar `RMTech.exe`.
+- Na primeira abertura, as configurações de `%AppData%\RodrigoTech` são copiadas para `%AppData%\RMTech`. A pasta antiga não é apagada.
+- Se o serviço em segundo plano estava instalado com o nome antigo, o app instala o novo e remove o anterior. Os bloqueios do firewall são mantidos.
+
+**Atualização automática**
+- O app procura versões novas nas releases do GitHub ao abrir e a cada 6 horas. Quando há uma, aparece o botão **ATUALIZAR** no menu lateral.
+- Um clique baixa o `RMTech.exe`, confere o SHA-256, troca o arquivo e reabre o app. Se algo falhar, a versão atual continua no lugar.
+
 ## Novidades da v0.18.0 — RodrigoTech
 
 **Sensores da CPU sem complicação**

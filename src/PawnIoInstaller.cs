@@ -55,7 +55,7 @@ public static class PawnIoInstaller
                 InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
 
         var dir = new DirectoryInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp",
-                                                 $"RodrigoTech-{Guid.NewGuid():N}"));
+                                                 $"RMTech-{Guid.NewGuid():N}"));
         dir.Create(security);
         return dir.FullName;
     }
@@ -65,7 +65,7 @@ public static class PawnIoInstaller
         // RecursiveDir do MSBuild pode deixar "\" no nome do recurso.
         var asm = typeof(PawnIoInstaller).Assembly;
         string name = asm.GetManifestResourceNames().FirstOrDefault(n => n.Replace('\\', '/') == ResourceName)
-                      ?? throw new FileNotFoundException("o PawnIO não está incluído nesta versão do RodrigoTech.");
+                      ?? throw new FileNotFoundException("o PawnIO não está incluído nesta versão do RMTech.");
         await using var src = asm.GetManifestResourceStream(name)!;
         await using var dst = File.Create(file);
         await src.CopyToAsync(dst);

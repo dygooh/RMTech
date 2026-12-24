@@ -7,15 +7,17 @@ namespace ResetExplode;
 public static class ServiceSetup
 {
     public static string InstallDir =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "RodrigoTech");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "RMTech");
 
-    public static string InstalledExe => Path.Combine(InstallDir, "RodrigoTech.exe");
+    public static string InstalledExe => Path.Combine(InstallDir, "RMTech.exe");
 
-    public static bool IsInstalled()
+    public static bool IsInstalled() => ServiceExists(FirewallWindowsService.Name);
+
+    private static bool ServiceExists(string name)
     {
         try
         {
-            using var service = new ServiceController(FirewallWindowsService.Name);
+            using var service = new ServiceController(name);
             _ = service.Status;
             return true;
         }
@@ -81,6 +83,64 @@ public static class ServiceSetup
 
     public static void EnsureInstalled() => Install();
 
+    /// <summary>Depois de uma atualização, copia a versão nova para o serviço e o reinicia. Sem serviço instalado, não faz nada.</summary>
+    public static void RefreshAfterUpdate()
+    {
+        if (!IsInstalled()) return;
+        TryStop();
+        Install();
+    }
+
+    // Nome do serviço, da tarefa agendada e da pasta até a v0.18.0.
+    private const string LegacyName = "RodrigoTech";
+    private static string LegacyDir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), LegacyName);
+    private static string LegacyExe => Path.Combine(LegacyDir, LegacyName + ".exe");
+
+    /// <summary>
+    /// Troca o serviço instalado com o nome antigo pelo atual. O antigo só sai depois que o novo está rodando; se algo falhar,
+    /// ele continua lá e a próxima abertura tenta de novo. Devolve true se trocou.
+    /// </summary>
+    public static bool MigrateLegacy()
+    {
+        bool hadService = ServiceExists(LegacyName);
+        if (!hadService && !File.Exists(LegacyExe)) return false;
+
+        if (hadService)
+        {
+            Install();
+            StopService(LegacyName);
+            RunSc($"delete {LegacyName}");
+        }
+
+        try { Run("schtasks.exe", $"/Delete /TN \"{LegacyName}Tray\" /F"); } catch { }
+        try
+        {
+            KillProcesses(LegacyName, LegacyExe);
+            if (File.Exists(LegacyExe)) File.Delete(LegacyExe);
+            if (Directory.Exists(LegacyDir) && !Directory.EnumerateFileSystemEntries(LegacyDir).Any())
+                Directory.Delete(LegacyDir);
+        }
+        catch { }
+        return hadService;
+    }
+
+    /// <summary>Encerra só os processos abertos a partir de <paramref name="exe"/>; uma cópia portátil não é afetada.</summary>
+    private static void KillProcesses(string name, string exe)
+    {
+        foreach (var proc in Process.GetProcessesByName(name))
+            using (proc)
+            {
+                try
+                {
+                    if (!string.Equals(proc.MainModule?.FileName, exe, StringComparison.OrdinalIgnoreCase)) continue;
+                    proc.Kill();
+                    proc.WaitForExit(3000);
+                }
+                catch { }
+            }
+    }
+
     public static void Uninstall()
     {
         if (IsInstalled())
@@ -91,7 +151,7 @@ public static class ServiceSetup
 
         try
         {
-            Run("schtasks.exe", "/Delete /TN \"RodrigoTechTray\" /F");
+            Run("schtasks.exe", "/Delete /TN \"RMTechTray\" /F");
         }
         catch { }
 
@@ -114,7 +174,7 @@ public static class ServiceSetup
     public static void EnsureTrayStartup()
     {
         var command = $"\\\"{InstalledExe}\\\" --tray";
-        Run("schtasks.exe", $"/Create /TN \"RodrigoTechTray\" /TR \"{command}\" /SC ONLOGON /RL HIGHEST /F");
+        Run("schtasks.exe", $"/Create /TN \"RMTechTray\" /TR \"{command}\" /SC ONLOGON /RL HIGHEST /F");
     }
 
     private static void TerminateInstalledProcesses()
@@ -122,7 +182,7 @@ public static class ServiceSetup
         try
         {
             var currentId = Environment.ProcessId;
-            foreach (var proc in Process.GetProcessesByName("RodrigoTech"))
+            foreach (var proc in Process.GetProcessesByName("RMTech"))
             {
                 if (proc.Id != currentId)
                 {
@@ -138,11 +198,13 @@ public static class ServiceSetup
         catch { }
     }
 
-    private static void TryStop()
+    private static void TryStop() => StopService(FirewallWindowsService.Name);
+
+    private static void StopService(string name)
     {
         try
         {
-            using var service = new ServiceController(FirewallWindowsService.Name);
+            using var service = new ServiceController(name);
             if (service.Status is ServiceControllerStatus.Stopped or ServiceControllerStatus.StopPending)
                 return;
             service.Stop();
