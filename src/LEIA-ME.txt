@@ -5,8 +5,8 @@ Diagnóstico de hardware, otimização, benchmarks e firewall por aplicativo.
 
 REQUISITOS
 - Windows 10 ou 11, 64 bits. Não precisa instalar o .NET (já vem dentro do .exe).
-- Para temperatura e consumo da CPU, instale o driver PawnIO (uma vez só):
-      winget install namazso.PawnIO
+- Para temperatura e consumo da CPU, clique em CORRIGIR no menu lateral (uma vez só).
+  O driver PawnIO já vem dentro do .exe e não precisa de internet.
 - Aceite o pedido de administrador ao abrir.
 
 COMO USAR

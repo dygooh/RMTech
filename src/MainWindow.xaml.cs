@@ -196,7 +196,7 @@ public partial class MainWindow : Window
     /// <summary>Mostra o aviso no menu quando temperatura/consumo da CPU não respondem, com o motivo provável.</summary>
     private void UpdateCpuSensorWarning()
     {
-        if (!_monitor.IsOpen) return; // ainda detectando: não acusar falta de sensor antes da hora
+        if (!_monitor.IsOpen || _installingPawnIO) return; // ainda detectando: não acusar falta de sensor antes da hora
         var p = _monitor.DiagnoseCpuSensors();
         CpuSensorWarn.Visibility = p == SensorMonitor.CpuSensorProblem.None ? Visibility.Collapsed : Visibility.Visible;
         CpuSensorWarnText.Text = p switch
@@ -208,7 +208,9 @@ public partial class MainWindow : Window
         };
     }
 
-    private void BtnFixCpuSensors_Click(object sender, RoutedEventArgs e)
+    private bool _installingPawnIO;
+
+    private async void BtnFixCpuSensors_Click(object sender, RoutedEventArgs e)
     {
         var p = _monitor.DiagnoseCpuSensors();
         string why = SensorMonitor.Explain(p);
@@ -218,26 +220,49 @@ public partial class MainWindow : Window
             return;
         }
 
-        // winget vem com o Windows 11 e com o Windows 10 atualizado (App Installer).
-        string winget = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                                               @"Microsoft\WindowsApps\winget.exe");
-        if (!System.IO.File.Exists(winget))
+        if (TestRunning || BenchRunning || _ocRunning)
         {
-            MessageBox.Show(why + "\n\nO instalador de pacotes do Windows (winget) não foi encontrado neste PC. " +
-                            "Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e use o botão de novo, " +
-                            "ou instale o PawnIO (autor: namazso) manualmente.",
-                            "RodrigoTech", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show("Há um teste em andamento. Espere terminar (ou pare o teste) e clique em CORRIGIR de novo.",
+                            "RodrigoTech", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        var r = MessageBox.Show(why + "\n\nInstalar o PawnIO agora? Vai abrir uma janela com o instalador do Windows (winget). " +
-                                "Quando terminar, feche o RodrigoTech e abra de novo.",
+        var r = MessageBox.Show(why + "\n\nInstalar agora? O instalador oficial já vem dentro do RodrigoTech e não precisa de internet.",
                                 "RodrigoTech", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (r != MessageBoxResult.Yes) return;
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
-            "/k winget install --id namazso.PawnIO -e --accept-package-agreements --accept-source-agreements" +
-            " && echo. && echo Pronto! Feche esta janela e reabra o RodrigoTech.")
-        { UseShellExecute = true });
+
+        // Janela travada até os sensores voltarem: um teste iniciado agora usaria temperatura desatualizada no corte automático.
+        _installingPawnIO = true;
+        Root.IsEnabled = false;
+        CpuSensorWarnText.Text = "Instalando o PawnIO...";
+        PawnIoInstaller.Result result;
+        string? reloadError = null;
+        try
+        {
+            result = await PawnIoInstaller.InstallAsync();
+            if (result.Ok)
+            {
+                CpuSensorWarnText.Text = "Lendo os sensores...";
+                try { await _monitor.ReloadCpuAsync(); _monitor.Refresh(); }
+                catch (Exception ex) { reloadError = ex.Message; }
+            }
+        }
+        finally
+        {
+            _installingPawnIO = false;
+            Root.IsEnabled = true;
+        }
+        UpdateCpuSensorWarning();
+        UpdateDashboard();
+
+        bool working = _monitor.CpuTemperature != null;
+        string message = !result.Ok ? $"Não foi possível instalar o PawnIO: {result.Error}"
+            : working ? "PawnIO instalado. A temperatura e o consumo da CPU já estão disponíveis."
+            : result.NeedsReboot ? "PawnIO instalado. Reinicie o PC para os sensores da CPU aparecerem."
+            : "PawnIO instalado, mas a CPU ainda não respondeu. Feche e abra o RodrigoTech; se continuar, reinicie o PC." +
+              (reloadError != null ? $"\n\nDetalhe: {reloadError}" : "");
+        MessageBox.Show(message, "RodrigoTech", MessageBoxButton.OK,
+                        working || (result.Ok && result.NeedsReboot) ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
     // ---------------- Janela / navegação ----------------
@@ -1447,8 +1472,8 @@ public partial class MainWindow : Window
         {
             string why = SensorMonitor.IsPawnIOInstalled
                 ? ""
-                : "\n\nCausa provável: o driver PawnIO não está instalado. Instale com:\n" +
-                  "winget install namazso.PawnIO\ne reabra o RodrigoTech.";
+                : "\n\nCausa provável: o driver PawnIO não está instalado. " +
+                  "Use o botão CORRIGIR no menu lateral para instalar.";
             var r = MessageBox.Show("Nenhum sensor de temperatura da CPU foi encontrado, então o corte automático " +
                                     "por temperatura da CPU NÃO funcionará. Continuar mesmo assim?" + why,
                                     "RodrigoTech", MessageBoxButton.YesNo, MessageBoxImage.Warning);

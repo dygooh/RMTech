@@ -76,4 +76,4 @@ dotnet publish src/RodrigoTech.csproj -c Release -r win-x64 --self-contained tru
 
 ## 📄 Licença
 
-Distribuído sob a licença [MIT](LICENSE).
+Distribuído sob a licença [MIT](LICENSE). Os drivers de terceiros embutidos (seriais e PawnIO) mantêm as próprias licenças: veja [src/Drivers/LEIA-ME.md](src/Drivers/LEIA-ME.md).

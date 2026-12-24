@@ -30,6 +30,27 @@ public sealed class SensorMonitor : IDisposable
     /// <summary>Detecta o hardware (leva de 0,5 a alguns segundos) fora da thread da janela. Até terminar, Refresh não faz nada.</summary>
     public Task OpenAsync() => Task.Run(() => { _computer.Open(); _open = true; });
 
+    /// <summary>
+    /// Redetecta a CPU e a placa-mãe, que só enxergam o PawnIO se ele já existir na detecção. Chamar da thread da janela:
+    /// o Refresh roda nela e fica suspenso até terminar.
+    /// </summary>
+    public async Task ReloadCpuAsync()
+    {
+        if (!_open) return;
+        _open = false;
+        try
+        {
+            await Task.Run(() =>
+            {
+                _computer.IsCpuEnabled = false;
+                _computer.IsMotherboardEnabled = false;
+                _computer.IsMotherboardEnabled = true;
+                _computer.IsCpuEnabled = true;
+            });
+        }
+        finally { _open = true; }
+    }
+
     public void Refresh()
     {
         if (!_open) return;
@@ -123,7 +144,7 @@ public sealed class SensorMonitor : IDisposable
             "nesse modo. Feche e abra de novo aceitando o pedido de administrador.",
         CpuSensorProblem.PawnIOMissing =>
             "Falta o driver PawnIO, que lê a temperatura e o consumo da CPU. Ele é gratuito, assinado e usado também " +
-            "pelo LibreHardwareMonitor e pelo FanControl. Depois de instalar, feche e abra o RodrigoTech.",
+            "pelo LibreHardwareMonitor e pelo FanControl.",
         CpuSensorProblem.ReadFailed =>
             "O PawnIO está instalado, mas a leitura falhou. Se acabou de instalar, reinicie o PC. Se continuar, " +
             "confira se o antivírus não bloqueou o driver ou se a CPU é muito antiga/recente para a biblioteca de sensores.",

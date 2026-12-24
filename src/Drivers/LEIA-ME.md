@@ -24,3 +24,14 @@ Do pacote CP210x ficaram só o `.inf`, o `.cat` e os `.sys` por arquitetura; do 
 
 Para incluir outro chip (ex.: Prolific): crie a pasta com os arquivos do pacote oficial (sem o instalador `.exe`)
 e confira se `MakerDrivers.Chips` aponta para ela no campo `Bundle`. O `.csproj` embute tudo em `Drivers\` automaticamente.
+
+## PawnIO (sensores da CPU)
+
+`PawnIO/PawnIO_setup.exe` é o instalador oficial do driver [PawnIO](https://pawnio.eu), versão 2.2.0, sem modificação,
+baixado de [github.com/namazso/PawnIO.Setup](https://github.com/namazso/PawnIO.Setup/releases/tag/2.2.0).
+O botão **CORRIGIR** do menu lateral o executa com `-install -silent` (`PawnIoInstaller.cs`).
+
+- SHA-256: 1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032 (o mesmo do manifesto do winget)
+- Licença: GPL v2 com exceção para programas que só falam com o driver por IOCTL (texto em `PawnIO/COPYING`);
+  código-fonte em [github.com/namazso/PawnIO](https://github.com/namazso/PawnIO)
+- Para atualizar: troque o `.exe` pelo da release nova e atualize a versão e o hash acima.
