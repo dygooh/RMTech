@@ -9,7 +9,7 @@ namespace ResetExplode;
 /// <summary>
 /// Utilitários do sistema: Lixeira nativa, backup e remoção de chaves do Registro, ponto de restauração e navegação.
 /// </summary>
-public static class RevoCleanSystem
+public static class UninstallSystem
 {
     public static string BackupFolder
     {
@@ -50,7 +50,7 @@ public static class RevoCleanSystem
     /// <summary>Move arquivo ou pasta com segurança para a Lixeira do Windows (recuperável pelo usuário).</summary>
     public static bool SendToRecycleBin(string path)
     {
-        if (!RevoCleanEngine.IsPathSafeToDelete(path)) return false;
+        if (!UninstallEngine.IsPathSafeToDelete(path)) return false;
         if (!File.Exists(path) && !Directory.Exists(path)) return false;
 
         try
@@ -101,7 +101,7 @@ public static class RevoCleanSystem
     /// <summary>Remove recursivamente uma chave do Registro do Windows com verificação de segurança.</summary>
     public static bool DeleteRegistryKey(string rootName, string subkeyPath)
     {
-        if (!RevoCleanEngine.IsRegistryKeySafeToDelete(subkeyPath)) return false;
+        if (!UninstallEngine.IsRegistryKeySafeToDelete(subkeyPath)) return false;
 
         var hive = rootName.Equals("HKCU", StringComparison.OrdinalIgnoreCase)
             ? RegistryHive.CurrentUser
@@ -128,7 +128,7 @@ public static class RevoCleanSystem
     /// <summary>Remove um valor específico dentro de uma chave do Registro.</summary>
     public static bool DeleteRegistryValue(string rootName, string subkeyPath, string valueName)
     {
-        if (!RevoCleanEngine.IsRegistryKeySafeToDelete(subkeyPath)) return false;
+        if (!UninstallEngine.IsRegistryKeySafeToDelete(subkeyPath)) return false;
 
         var hive = rootName.Equals("HKCU", StringComparison.OrdinalIgnoreCase)
             ? RegistryHive.CurrentUser

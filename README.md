@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
-O **RMTech** é uma suíte completa de diagnóstico de hardware, telemetria em tempo real, benchmarks de alta fidelidade (CPU e GPU Ray Tracing), otimização de sistema operacional, firewall por aplicativo (WFP) e desinstalador avançado com varredura profunda de sobras residuais (**RevoClean** integrado).
+O **RMTech** é uma suíte completa de diagnóstico de hardware, telemetria em tempo real, benchmarks de alta fidelidade (CPU e GPU Ray Tracing), otimização de sistema operacional, firewall por aplicativo (WFP) e desinstalador avançado com varredura profunda de sobras residuais.
 
 Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET 8), veloz, responsivo e sem instalador.
 
@@ -32,7 +32,7 @@ Tudo unificado em um **único aplicativo desktop nativo** para Windows (WPF .NET
 - Gerenciamento granular de regras de rede do Windows Filtering Platform: bloqueie o acesso à internet de softwares específicos com um clique.
 - **Serviço em segundo plano (opcional):** Por padrão, o app é portátil e não instala nada no Windows. Instale o serviço se quiser que os bloqueios iniciem com o Windows, mesmo com o app fechado.
 
-### 🧹 Desinstalador Avançado (RevoClean Integrado)
+### 🧹 Desinstalador Avançado
 - **Suporte Híbrido Completo:** Remove tanto programas clássicos Win32 quanto aplicativos modernos da Microsoft Store (AppX/UWP/MSIX).
 - **Varredura Profunda de Sobras (Deep Cleaner):** Localiza arquivos órfãos, pastas temporárias em `AppData`/`ProgramData` e chaves esquecidas no Registro do Windows.
 - **3 Níveis de Varredura:** Seguro, Moderado (Recomendado) e Avançado.

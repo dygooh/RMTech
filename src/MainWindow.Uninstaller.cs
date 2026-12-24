@@ -9,7 +9,7 @@ using Microsoft.Win32;
 namespace ResetExplode;
 
 /// <summary>
-/// Aba FERRAMENTAS · Desinstalador (RevoClean): remoção profunda de programas Win32 e apps da Loja com varredura de sobras.
+/// Aba FERRAMENTAS · Desinstalador : remoção profunda de programas Win32 e apps da Loja com varredura de sobras.
 /// </summary>
 public partial class MainWindow
 {
@@ -20,7 +20,7 @@ public partial class MainWindow
 
     // Estado do Assistente (Wizard)
     private InstalledProgram? _wizardApp;
-    private RevoScanMode _wizardScanMode = RevoScanMode.Moderate;
+    private LeftoverScanMode _wizardScanMode = LeftoverScanMode.Moderate;
     private List<RegistryLeftover> _wizardRegLeftovers = new();
     private List<FileLeftover> _wizardFileLeftovers = new();
     private int _wizardStep = 1;
@@ -45,7 +45,7 @@ public partial class MainWindow
 
         try
         {
-            var apps = await RevoCleanScanner.ScanAllAsync();
+            var apps = await UninstallScanner.ScanAllAsync();
             _allUninstallerApps = apps;
 
             // Extrai ícones em segundo plano para não travar a UI
@@ -56,7 +56,7 @@ public partial class MainWindow
                     if (string.IsNullOrEmpty(a.DisplayIcon) && string.IsNullOrEmpty(a.InstallLocation)) continue;
                     try
                     {
-                        var icon = RevoCleanScanner.ExtractAppIcon(!string.IsNullOrEmpty(a.DisplayIcon) ? a.DisplayIcon : a.InstallLocation);
+                        var icon = UninstallScanner.ExtractAppIcon(!string.IsNullOrEmpty(a.DisplayIcon) ? a.DisplayIcon : a.InstallLocation);
                         if (icon != null)
                         {
                             Dispatcher.Invoke(() => a.Icon = icon);
@@ -154,7 +154,7 @@ public partial class MainWindow
         if (r != MessageBoxResult.Yes) return;
 
         UninstallerStatus.Text = "Criando Ponto de Restauração do Windows… aguarde.";
-        var (ok, msg) = await RevoCleanSystem.CreateRestorePointAsync("Ponto de Restauração - RMTech RevoClean");
+        var (ok, msg) = await UninstallSystem.CreateRestorePointAsync("Ponto de Restauração - RMTech");
         UninstallerStatus.Text = msg;
         MessageBox.Show(msg, "Ponto de Restauração", MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
@@ -179,9 +179,9 @@ public partial class MainWindow
             try
             {
                 if (sfd.FileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
-                    RevoCleanScanner.ExportToTxt(_filteredUninstallerApps, sfd.FileName);
+                    UninstallScanner.ExportToTxt(_filteredUninstallerApps, sfd.FileName);
                 else
-                    RevoCleanScanner.ExportToCsv(_filteredUninstallerApps, sfd.FileName);
+                    UninstallScanner.ExportToCsv(_filteredUninstallerApps, sfd.FileName);
 
                 MessageBox.Show($"Lista exportada com sucesso em:\n{sfd.FileName}", "Exportar", MessageBoxButton.OK, MessageBoxImage.Information);
             }
@@ -238,13 +238,13 @@ public partial class MainWindow
     private void MenuOpenExplorer_Click(object sender, RoutedEventArgs e)
     {
         if (UninstallerGrid.SelectedItem is InstalledProgram app && !string.IsNullOrEmpty(app.InstallLocation))
-            RevoCleanSystem.OpenInExplorer(app.InstallLocation);
+            UninstallSystem.OpenInExplorer(app.InstallLocation);
     }
 
     private void MenuOpenRegedit_Click(object sender, RoutedEventArgs e)
     {
         if (UninstallerGrid.SelectedItem is InstalledProgram app && !string.IsNullOrEmpty(app.RegistryPath) && app.RegistryRoot != "AppX")
-            RevoCleanSystem.OpenInRegedit(app.RegistryRoot, app.RegistryPath);
+            UninstallSystem.OpenInRegedit(app.RegistryRoot, app.RegistryPath);
     }
 
     private void MenuCopyName_Click(object sender, RoutedEventArgs e)
@@ -318,7 +318,7 @@ public partial class MainWindow
                 break;
 
             case 3:
-                WzTitle.Text = "VARREDURA PROFUNDA (REVOCLEAN)";
+                WzTitle.Text = "VARREDURA PROFUNDA";
                 WzSubtitle.Text = $"Etapa 3 de 4: Analisando resíduos · {_wizardApp?.Name}";
                 BtnWzCancel.Content = "CANCELAR";
                 BtnWzNext.Visibility = Visibility.Collapsed;
@@ -351,9 +351,9 @@ public partial class MainWindow
         if (_wizardStep == 1)
         {
             // Determina modo de varredura
-            _wizardScanMode = WzRadSafe.IsChecked == true ? RevoScanMode.Safe
-                : WzRadAdvanced.IsChecked == true ? RevoScanMode.Advanced
-                : RevoScanMode.Moderate;
+            _wizardScanMode = WzRadSafe.IsChecked == true ? LeftoverScanMode.Safe
+                : WzRadAdvanced.IsChecked == true ? LeftoverScanMode.Advanced
+                : LeftoverScanMode.Moderate;
 
             bool createRestore = WzChkRestorePoint.IsChecked == true;
             bool quiet = WzChkQuiet.IsChecked == true;
@@ -364,12 +364,12 @@ public partial class MainWindow
             if (createRestore)
             {
                 WzStep2Status.Text = "Criando Ponto de Restauração do Windows antes de desinstalar…";
-                await RevoCleanSystem.CreateRestorePointAsync($"Desinstalação RevoClean: {_wizardApp.Name}");
+                await UninstallSystem.CreateRestorePointAsync($"Desinstalação RMTech: {_wizardApp.Name}");
             }
 
             // 2. Dispara desinstalador oficial
             WzStep2Status.Text = "Executando o desinstalador integrado… conclua a remoção na janela do programa.";
-            var runner = new RevoCleanRunner(_wizardApp, quiet);
+            var runner = new UninstallRunner(_wizardApp, quiet);
             _ = Task.Run(async () =>
             {
                 await runner.LaunchAsync(exitCode =>
@@ -407,7 +407,7 @@ public partial class MainWindow
         if (_wizardApp == null) return;
         ShowWizardStep(3);
 
-        var cleaner = new RevoCleanEngine(_wizardApp, _wizardScanMode);
+        var cleaner = new UninstallEngine(_wizardApp, _wizardScanMode);
 
         var (reg, files) = await Task.Run(() =>
         {
@@ -504,16 +504,16 @@ public partial class MainWindow
         // 1. Deleta registros selecionados com backup prévio
         foreach (var r in selReg)
         {
-            RevoCleanSystem.ExportRegistryBackup(r.RootName, r.KeyPath, _wizardApp.Name);
+            UninstallSystem.ExportRegistryBackup(r.RootName, r.KeyPath, _wizardApp.Name);
 
             if (!string.IsNullOrEmpty(r.ValueName))
             {
-                if (RevoCleanSystem.DeleteRegistryValue(r.RootName, r.KeyPath, r.ValueName))
+                if (UninstallSystem.DeleteRegistryValue(r.RootName, r.KeyPath, r.ValueName))
                     _wizardDeletedRegCount++;
             }
             else
             {
-                if (RevoCleanSystem.DeleteRegistryKey(r.RootName, r.KeyPath))
+                if (UninstallSystem.DeleteRegistryKey(r.RootName, r.KeyPath))
                     _wizardDeletedRegCount++;
             }
         }
@@ -521,7 +521,7 @@ public partial class MainWindow
         // 2. Move arquivos selecionados para a lixeira
         foreach (var f in selFiles)
         {
-            if (RevoCleanSystem.SendToRecycleBin(f.Path))
+            if (UninstallSystem.SendToRecycleBin(f.Path))
             {
                 _wizardDeletedFilesCount++;
                 _wizardFreedBytes += f.SizeBytes;
@@ -531,16 +531,16 @@ public partial class MainWindow
         WzFinalStats.Text =
             $"• Chaves e valores de registro removidos: {_wizardDeletedRegCount}\n" +
             $"• Arquivos e pastas residuais limpos: {_wizardDeletedFilesCount}\n" +
-            $"• Espaço em disco liberado: {RevoCleanScanner.FormatSize(_wizardFreedBytes)}";
+            $"• Espaço em disco liberado: {UninstallScanner.FormatSize(_wizardFreedBytes)}";
 
-        WzBackupPath.Text = RevoCleanSystem.BackupFolder;
+        WzBackupPath.Text = UninstallSystem.BackupFolder;
 
         ShowWizardStep(5);
     }
 
     private void BtnWzOpenBackups_Click(object sender, RoutedEventArgs e)
     {
-        RevoCleanSystem.OpenInExplorer(RevoCleanSystem.BackupFolder);
+        UninstallSystem.OpenInExplorer(UninstallSystem.BackupFolder);
     }
 
     private void BtnWizardCancel_Click(object sender, RoutedEventArgs e)
@@ -605,9 +605,9 @@ public partial class MainWindow
         };
 
         _wizardApp = syntheticApp;
-        _wizardScanMode = ForcedRadSafe.IsChecked == true ? RevoScanMode.Safe
-            : ForcedRadAdvanced.IsChecked == true ? RevoScanMode.Advanced
-            : RevoScanMode.Moderate;
+        _wizardScanMode = ForcedRadSafe.IsChecked == true ? LeftoverScanMode.Safe
+            : ForcedRadAdvanced.IsChecked == true ? LeftoverScanMode.Advanced
+            : LeftoverScanMode.Moderate;
 
         _wizardDeletedRegCount = 0;
         _wizardDeletedFilesCount = 0;

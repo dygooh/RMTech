@@ -5,7 +5,7 @@ using System.Windows.Media;
 namespace ResetExplode;
 
 /// <summary>Modo de varredura profunda de sobras residuais.</summary>
-public enum RevoScanMode
+public enum LeftoverScanMode
 {
     /// <summary>Apenas pasta de instalação e chaves oficiais de desinstalação.</summary>
     Safe = 1,

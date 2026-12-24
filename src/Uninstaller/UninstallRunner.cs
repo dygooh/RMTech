@@ -5,7 +5,7 @@ namespace ResetExplode;
 /// <summary>
 /// Executor do desinstalador oficial do fabricante ou comando de remoção de pacote AppX da Loja.
 /// </summary>
-public sealed class RevoCleanRunner
+public sealed class UninstallRunner
 {
     public InstalledProgram App { get; }
     public bool Quiet { get; }
@@ -13,7 +13,7 @@ public sealed class RevoCleanRunner
     public bool IsRunning { get; private set; }
     public int? ExitCode { get; private set; }
 
-    public RevoCleanRunner(InstalledProgram app, bool quiet = false)
+    public UninstallRunner(InstalledProgram app, bool quiet = false)
     {
         App = app;
         Quiet = quiet;

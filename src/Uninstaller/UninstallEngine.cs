@@ -7,7 +7,7 @@ namespace ResetExplode;
 /// <summary>
 /// Motor de busca profunda de sobras residuais (chaves de registro, pastas órfãs, dados de usuário e atalhos).
 /// </summary>
-public sealed class RevoCleanEngine
+public sealed class UninstallEngine
 {
     private static readonly HashSet<string> GenericExclusions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -38,7 +38,7 @@ public sealed class RevoCleanEngine
         @"hardware"
     };
 
-    static RevoCleanEngine()
+    static UninstallEngine()
     {
         var dirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
@@ -83,13 +83,13 @@ public sealed class RevoCleanEngine
     }
 
     public InstalledProgram App { get; }
-    public RevoScanMode Mode { get; }
+    public LeftoverScanMode Mode { get; }
 
     public List<string> AppTokens { get; }
     public List<string> PubTokens { get; }
     public List<string> SearchTokens { get; }
 
-    public RevoCleanEngine(InstalledProgram app, RevoScanMode mode = RevoScanMode.Moderate)
+    public UninstallEngine(InstalledProgram app, LeftoverScanMode mode = LeftoverScanMode.Moderate)
     {
         App = app;
         Mode = mode;
@@ -282,7 +282,7 @@ public sealed class RevoCleanEngine
         }
 
         // 3. Modo Moderado ou Avançado: Entradas de Run / RunOnce na Inicialização
-        if (Mode >= RevoScanMode.Moderate)
+        if (Mode >= LeftoverScanMode.Moderate)
         {
             string[] runPaths = { @"Software\Microsoft\Windows\CurrentVersion\Run", @"Software\Microsoft\Windows\CurrentVersion\RunOnce" };
             foreach (var (rootName, hive) in roots)
@@ -315,7 +315,7 @@ public sealed class RevoCleanEngine
         }
 
         // 4. Modo Avançado: Varredura de subchaves sob Software\
-        if (Mode >= RevoScanMode.Advanced)
+        if (Mode >= LeftoverScanMode.Advanced)
         {
             foreach (var (rootName, hive) in roots)
             {
@@ -379,7 +379,7 @@ public sealed class RevoCleanEngine
             long size = 0;
             try
             {
-                if (isDir) size = RevoCleanScanner.GetDirectorySize(norm);
+                if (isDir) size = UninstallScanner.GetDirectorySize(norm);
                 else size = new FileInfo(norm).Length;
             }
             catch { }
@@ -391,7 +391,7 @@ public sealed class RevoCleanEngine
                 Path = norm,
                 ItemType = detectedType,
                 SizeBytes = size,
-                FormattedSize = RevoCleanScanner.FormatSize(size)
+                FormattedSize = UninstallScanner.FormatSize(size)
             });
         }
 
@@ -435,7 +435,7 @@ public sealed class RevoCleanEngine
         if (!string.IsNullOrEmpty(progFiles)) searchBases.Add(progFiles);
         if (!string.IsNullOrEmpty(progFilesX86)) searchBases.Add(progFilesX86);
 
-        if (Mode >= RevoScanMode.Moderate)
+        if (Mode >= LeftoverScanMode.Moderate)
         {
             foreach (var b in searchBases)
             {

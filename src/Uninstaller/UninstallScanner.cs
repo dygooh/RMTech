@@ -14,7 +14,7 @@ namespace ResetExplode;
 /// <summary>
 /// Varredor de programas instalados no Windows (Win32 Desktop e Aplicativos da Microsoft Store AppX/UWP).
 /// </summary>
-public static class RevoCleanScanner
+public static class UninstallScanner
 {
     private const string UninstallSubKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 
@@ -377,7 +377,7 @@ public static class RevoCleanScanner
     public static void ExportToTxt(IEnumerable<InstalledProgram> apps, string filePath)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"RMTECH REVOCLEAN — LISTA DE PROGRAMAS INSTALADOS ({DateTime.Now:dd/MM/yyyy HH:mm})");
+        sb.AppendLine($"RMTECH — LISTA DE PROGRAMAS INSTALADOS ({DateTime.Now:dd/MM/yyyy HH:mm})");
         sb.AppendLine(new string('=', 90));
         sb.AppendLine();
         foreach (var a in apps)

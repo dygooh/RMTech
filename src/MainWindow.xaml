@@ -294,7 +294,7 @@
                             <RadioButton x:Name="NavUninstaller" Style="{StaticResource NavItem}" Tag="PageUninstaller" Checked="Nav_Checked">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE74D;" FontFamily="{StaticResource Icons}" FontSize="14" Width="28" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Desinstalar (RevoClean)" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Desinstalar" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton>
                             <RadioButton x:Name="NavDriver" Style="{StaticResource NavItem}" Tag="PageDriver" Checked="Nav_Checked">
@@ -2055,7 +2055,7 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- ===== DESINSTALADOR (REVOCLEAN) ===== -->
+                <!-- ===== DESINSTALADOR ===== -->
                 <Grid x:Name="PageUninstaller" Margin="36,30,36,30" Visibility="Collapsed">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -2066,7 +2066,7 @@
                     <!-- Cabeçalho -->
                     <Grid Margin="0,0,0,16">
                         <StackPanel Margin="0,0,320,0">
-                            <TextBlock Text="DESINSTALADOR (REVOCLEAN)" Style="{StaticResource H1}"/>
+                            <TextBlock Text="DESINSTALADOR" Style="{StaticResource H1}"/>
                             <TextBlock Text="Desinstalação profunda de programas e apps da Microsoft Store · remove sobras e arquivos órfãos" Style="{StaticResource Sub}" TextWrapping="Wrap"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
@@ -2137,7 +2137,7 @@
                                 <DataGridTextColumn Header="DATA" Binding="{Binding DisplayDate}" Width="95" ElementStyle="{StaticResource MutedMonoCell}"/>
                                 <DataGridTextColumn Header="TAMANHO" Binding="{Binding FormattedSize}" Width="95" ElementStyle="{StaticResource MonoCell}"/>
                                 <DataGridTextColumn Header="TIPO" Binding="{Binding TypeBadge}" Width="110" ElementStyle="{StaticResource MutedCell}"/>
-                                <DataGridTemplateColumn Header="AÇÃO" Width="100">
+                                <DataGridTemplateColumn Header="AÇÃO" Width="124">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Button Style="{StaticResource OutlineButton}" Content="DESINSTALAR" Padding="8,3" FontSize="10"
@@ -2737,7 +2737,7 @@
                     </Border>
                 </Grid>
 
-                <!-- ===== MODAL ASSISTENTE DE DESINSTALAÇÃO (REVOCLEAN) ===== -->
+                <!-- ===== MODAL ASSISTENTE DE DESINSTALAÇÃO ===== -->
                 <Grid x:Name="UninstallerWizardModal" Visibility="Collapsed" Background="#E0000000" Panel.ZIndex="1000">
                     <Border Style="{StaticResource CardBorder}" Width="780" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24" Background="#111111" BorderBrush="{DynamicResource LineStrong}">
                         <Grid>
