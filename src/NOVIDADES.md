@@ -1,3 +1,7 @@
+## Novidades da v0.19.1 — RMTech
+
+- Novo botão **Verificar atualização** no rodapé do menu lateral, ao lado da versão: procura uma versão nova na hora, sem esperar a checagem automática.
+
 ## Novidades da v0.19.0 — RMTech
 
 **Novo nome: RodrigoTech agora é RMTech**

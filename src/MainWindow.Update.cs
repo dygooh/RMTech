@@ -13,7 +13,11 @@ public partial class MainWindow
     private void InitUpdater()
     {
         SideVersion.Text = $"v{Updater.Current}";
-        if (!Updater.IsSupported) return;
+        if (!Updater.IsSupported)
+        {
+            BtnCheckUpdate.Visibility = Visibility.Collapsed;
+            return;
+        }
         _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(6) }; // o app pode ficar dias aberto na bandeja
         _updateTimer.Tick += async (_, _) => await CheckUpdateAsync();
         _updateTimer.Start();
@@ -21,18 +25,35 @@ public partial class MainWindow
         _ = CheckUpdateAsync();
     }
 
-    private async Task CheckUpdateAsync()
+    private enum UpdateCheck { Found, UpToDate, Failed }
+
+    private async Task<UpdateCheck> CheckUpdateAsync()
     {
-        if (_updating) return;
-        try
-        {
-            var found = await Updater.CheckAsync();
-            if (_updating || found == null) return;
-            _update = found;
-        }
-        catch { return; } // sem internet ou GitHub fora do ar: tenta de novo depois
-        UpdateText.Text = $"A versão {_update.Version} está disponível.";
+        UpdateInfo? found;
+        try { found = await Updater.CheckAsync(); }
+        catch { return UpdateCheck.Failed; } // sem internet ou GitHub fora do ar: tenta de novo depois
+        if (found == null) return UpdateCheck.UpToDate;
+        if (_updating) return UpdateCheck.Found; // não mexe no aviso durante o download
+        _update = found;
+        UpdateText.Text = $"A versão {found.Version} está disponível.";
         UpdateCard.Visibility = Visibility.Visible;
+        return UpdateCheck.Found;
+    }
+
+    private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        object label = BtnCheckUpdate.Content;
+        BtnCheckUpdate.IsEnabled = false;
+        BtnCheckUpdate.Content = "Verificando…";
+        BtnCheckUpdate.Content = await CheckUpdateAsync() switch
+        {
+            UpdateCheck.Found => "Nova versão disponível",
+            UpdateCheck.UpToDate => "Você está em dia",
+            _ => "GitHub não respondeu"
+        };
+        await Task.Delay(TimeSpan.FromSeconds(4)); // tempo de ler o resultado
+        BtnCheckUpdate.Content = label;
+        BtnCheckUpdate.IsEnabled = true;
     }
 
     private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
