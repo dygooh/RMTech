@@ -302,6 +302,7 @@ public partial class MainWindow : Window
             case "PageLauncher": InitLauncher(); break;
             case "PageDriver": InitDriver(); break;
             case "PageStartup": ScanStartup(); break;
+            case "PageClean": InitCleanup(); break;
             case "PageDrive": InitGoogleDrive(); break;
             case "PageUninstaller": InitUninstaller(); break;
             case "PageMakerPorts": ScanUsb(); break;

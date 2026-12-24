@@ -1,3 +1,9 @@
+## Novidades da v0.21.0 — RMTech
+
+- **Limpeza** lista todos os usuários com perfil no PC, locais e do AD, mesmo desconectados, e deixa escolher quais limpar.
+- Os navegadores são fechados só nas sessões dos usuários marcados.
+- Nova opção, desligada por padrão, para esvaziar também a Lixeira dos outros usuários marcados.
+
 ## Novidades da v0.20.0 — RMTech
 
 - Nova página **Limpeza** (FERRAMENTAS): temporários, caches dos navegadores e do Windows Update, relatórios de erro, Lixeira e, se marcado, Windows.old e registros de tela azul. Mostra o andamento e salva um log em `C:\ProgramData\LimpezaTI`.

@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace ResetExplode;
 
-public sealed record CleanupOptions(bool Browsers, bool RecycleBin, bool WindowsOld, bool Dumps);
+public sealed record CleanupOptions(IReadOnlyList<UserProfile> Users, bool Browsers, bool RecycleBin, bool OtherBins, bool WindowsOld, bool Dumps);
 
 /// <summary>Limpeza de TI: caches, temporários e restos do Windows. Registra cada etapa em %ProgramData%\LimpezaTI.</summary>
 public sealed class Cleanup(CleanupOptions options, Action<string> output)
@@ -26,9 +26,10 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
         {
             Log($"LIMPEZA DE TI · {Environment.MachineName} · {DateTime.Now:dd/MM/yyyy HH:mm}");
             long before = FreeSpace();
-            var users = UserFolders();
+            var users = options.Users.Select(p => p.Folder).ToList();
+            Log(users.Count == 0 ? "Usuários: nenhum (só itens do sistema)" : "Usuários: " + string.Join(", ", options.Users.Select(p => p.Name)));
 
-            Step("[1/8] Navegadores", options.Browsers, () => CleanBrowsers(users));
+            Step("[1/8] Navegadores", options.Browsers, CleanBrowsers);
             Step("[2/8] Temp do sistema", true, () => CleanFolder(Path.Combine(Windows, "Temp"), temp: true));
             Step("[3/8] Temp dos usuários", true, () =>
             {
@@ -39,6 +40,7 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
             Step("      Dumps de tela azul", options.Dumps, CleanDumps, "mantidos para diagnóstico");
             Step("[6/8] Windows.old", options.WindowsOld, RemoveWindowsOld);
             Step("[7/8] Lixeira", options.RecycleBin, EmptyRecycleBin);
+            Step("      Lixeira dos outros usuários", options.OtherBins, EmptyOtherBins);
             Step("[8/8] Cache DNS", true, () =>
                 Log(Run("ipconfig.exe", "/flushdns") == 0 ? "  [OK] Cache DNS limpo." : "  [AVISO] Não foi possível limpar o cache DNS."));
 
@@ -62,17 +64,19 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
 
     // ---------------- Etapas ----------------
 
-    private void CleanBrowsers(List<string> users)
+    private void CleanBrowsers()
     {
         string[] names = ["chrome", "msedge", "firefox"];
+        // Só nas sessões dos usuários escolhidos: quem ficou de fora não perde o navegador aberto.
+        var running = (from s in options.Users.SelectMany(p => p.Sessions).Distinct() from n in names select (Name: n, Session: s)).ToList();
         // Pede para fechar normalmente e só depois força, para o navegador conseguir salvar as abas.
-        foreach (var n in names) Run("taskkill.exe", $"/IM {n}.exe");
-        for (int i = 0; i < 12 && names.Any(IsRunning); i++) Thread.Sleep(500);
-        foreach (var n in names.Where(IsRunning)) Run("taskkill.exe", $"/F /T /IM {n}.exe");
-        for (int i = 0; i < 6 && names.Any(IsRunning); i++) Thread.Sleep(500);
+        foreach (var r in running.Where(IsRunning)) Run("taskkill.exe", $"/FI \"SESSION eq {r.Session}\" /IM {r.Name}.exe");
+        for (int i = 0; i < 12 && running.Any(IsRunning); i++) Thread.Sleep(500);
+        foreach (var r in running.Where(IsRunning)) Run("taskkill.exe", $"/F /T /FI \"SESSION eq {r.Session}\" /IM {r.Name}.exe");
+        for (int i = 0; i < 6 && running.Any(IsRunning); i++) Thread.Sleep(500);
 
         int left = 0;
-        foreach (var u in users)
+        foreach (var u in options.Users.Select(p => p.Folder))
         {
             left += CleanProfiles(Path.Combine(u, @"AppData\Local\Google\Chrome\User Data"), "Cache", "Code Cache", "GPUCache");
             left += CleanProfiles(Path.Combine(u, @"AppData\Local\Microsoft\Edge\User Data"), "Cache", "Code Cache", "GPUCache");
@@ -146,6 +150,25 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
         Log($"  [OK] Lixeira da conta {Environment.UserName} esvaziada.");
     }
 
+    private void EmptyOtherBins()
+    {
+        foreach (var user in options.Users.Where(p => !p.IsCurrent))
+        {
+            int left = 0;
+            foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
+                left += EmptyBin(Path.Combine(drive.Name, "$Recycle.Bin"), user.Sid);
+            Log(user.Sid == null ? $"  [PULADO] {user.Name}: sem conta associada." : $"  [OK] {user.Name}{Left(left)}");
+        }
+    }
+
+    /// <summary>Esvazia só a pasta do usuário. Sem SID não faz nada: a raiz guarda a Lixeira de todos.</summary>
+    internal static int EmptyBin(string bins, string? sid)
+    {
+        if (string.IsNullOrWhiteSpace(sid)) return 0;
+        string folder = Path.Combine(bins, sid);
+        return SafeDelete.Contents(folder, [Path.Combine(folder, "desktop.ini")]);
+    }
+
     // ---------------- Apoio ----------------
 
     private void CleanFolder(string folder, bool temp = false)
@@ -164,9 +187,7 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
 
     private static string Left(int count) => count == 0 ? "" : $" · {count} item(ns) em uso mantido(s)";
 
-    /// <summary>Pastas de perfil em C:\Users, sem os links e perfis ocultos do Windows (All Users, Default).</summary>
-    private static List<string> UserFolders() => Folders(Path.Combine(SystemDrive, "Users"));
-
+    /// <summary>Subpastas, sem os links e as ocultas do Windows (All Users, Default).</summary>
     internal static List<string> Folders(string root)
     {
         try
@@ -178,11 +199,12 @@ public sealed class Cleanup(CleanupOptions options, Action<string> output)
         catch { return []; }
     }
 
-    private static bool IsRunning(string name)
+    private static bool IsRunning((string Name, int Session) browser)
     {
-        var list = Process.GetProcessesByName(name);
-        foreach (var p in list) p.Dispose();
-        return list.Length > 0;
+        bool found = false;
+        foreach (var p in Process.GetProcessesByName(browser.Name))
+            using (p) try { found |= p.SessionId == browser.Session; } catch { } // terminou agora
+        return found;
     }
 
     /// <summary>Para o serviço e os que dependem dele, anotando em <paramref name="stopped"/> os que estavam ativos para religar depois.</summary>
